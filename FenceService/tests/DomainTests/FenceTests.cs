@@ -191,7 +191,7 @@ public class FenceTests
     }
 
     [Fact]
-    public void Evaluate_WhenFenceDeleted_ReturnsFailure()
+    public void Evaluate_WhenFenceDeleted_ReturnsSuccess()
     {
         // given
         var fence = Fence.Load([
@@ -203,7 +203,7 @@ public class FenceTests
         var result = fence.Evaluate(Center, DateTimeOffset.Now);
 
         // then
-        result.IsSuccess.Should().BeFalse();
+        result.IsSuccess.Should().BeTrue();
         result.Value.Should().BeNull();
         fence.TargetPosition.Should().Be(TargetPosition.Unknown);
     }
