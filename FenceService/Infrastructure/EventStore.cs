@@ -58,10 +58,11 @@ public class EventStore(IMongoDatabase mongoDatabase) : IEventStore
     {
         var collection = mongoDatabase.GetCollection<Event>("fences");
 
-        var events = await collection
-            .Find(x => x.EventType == typeof(FenceCreated).AssemblyQualifiedName && x.EventData["TargetId"].AsGuid == userId)
-            .Project(x => new FenceInfo(x.StreamId, x.EventData["CreatorId"].AsGuid))
-            .ToListAsync(cancellationToken);
+        var events = (await collection
+            .Find(x => x.EventType == typeof(FenceCreated).AssemblyQualifiedName && x.EventData["TargetId"] == new BsonBinaryData(userId, GuidRepresentation.Standard))
+            .Project(x => new {x.StreamId, CreatorId = x.EventData["CreatorId"]})
+            .ToListAsync(cancellationToken))
+            .Select(x => new FenceInfo(x.StreamId, x.CreatorId.AsGuid));
 
         return [.. events.DistinctBy(x => x.FenceId)];
     }
