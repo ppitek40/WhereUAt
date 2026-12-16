@@ -4,11 +4,13 @@
   <Project Path="Domain/Domain.csproj" />
   <Project Path="Infrastructure/Infrastructure.csproj" />
   <Folder Name="/Solution Items/">
+    <File Path="compose.full.yaml" />
     <File Path="compose.yaml" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ApplicationTests/ApplicationTests.csproj" />
     <Project Path="tests/ArchitectureTests/ArchitectureTests.csproj" />
+    <Project Path="tests/DomainTests/DomainTests.csproj" />
     <Project Path="tests/IntegrationTests/IntegrationTests.csproj" />
   </Folder>
   <Project Path="Sdk/Sdk.csproj" />

@@ -15,10 +15,10 @@ public static class DependencyInjection
         services.AddScoped<IEventStore, EventStore>();
         services.AddScoped<IPermissionService, PermissionService>();
 
-        BsonSerializer.RegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
+        BsonSerializer.TryRegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
         foreach (var serializer in BsonValueObjectConverter.BsonSerializers)
         {
-            BsonSerializer.RegisterSerializer(serializer.ValueType, serializer);
+            BsonSerializer.TryRegisterSerializer(serializer.ValueType, serializer);
         }
 
         services.AddSingleton<IMongoDatabase>(serviceProvider =>
@@ -36,6 +36,8 @@ public static class DependencyInjection
 
             return database;
         });
+
+        services.AddHostedService<MongoIndexInitializer>();
 
         return services;
     }

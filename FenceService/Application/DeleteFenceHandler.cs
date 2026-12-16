@@ -17,9 +17,12 @@ public class DeleteFenceHandler(IEventStore eventStore)
             return fenceIdResult;
 
         var fenceEvents = await eventStore.GetAsync(fenceIdResult.Value.Value, cancellationToken);
-        var fence = Fence.Load([.. fenceEvents.Select(x => x.EventData)]);
+        var fenceResult = Fence.Load([.. fenceEvents.Select(x => x.EventData)]);
 
-        var deleteEventResult = fence.Delete();
+        if (fenceResult.IsFailure)
+            return fenceResult;
+
+        var deleteEventResult = fenceResult.Value!.Delete();
 
         if (deleteEventResult.IsFailure)
             return deleteEventResult;

@@ -9,7 +9,9 @@ namespace IntegrationTests;
 public class FenceApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private GrpcChannel? _channel;
+
     private readonly MongoDbContainer _mongo = new MongoDbBuilder("mongo:8")
+        .WithCommand("--setParameter", "enableTestCommands=1")
         .Build();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

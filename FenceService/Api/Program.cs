@@ -9,13 +9,17 @@ builder.Services
         .GetSection(MongoDbSettings.SectionName));
 
 builder.Services
+    .Configure<KafkaSettings>(builder.Configuration
+        .GetSection(KafkaSettings.SectionName));
+
+builder.Services
     .AddInfrastructure()
     .AddApplication();
 
+builder.Services.AddHostedService<LocationUpdatedConsumerService>();
 builder.Services.AddGrpc(options => options.EnableDetailedErrors = builder.Environment.IsDevelopment());
 
 var app = builder.Build();
-
 app.MapGrpcService<FencesGrpcService>();
 
 app.Run();
