@@ -47,7 +47,8 @@ public class Fence
     public Result<FenceModified> Modify(
         FenceName name,
         RadiusInMeters radiusInMeters,
-        Location location)
+        Location location,
+        DateTimeOffset occurredAt)
     {
         if (IsDeleted)
             return Result<FenceModified>.Failure("Fence is already deleted.");
@@ -55,7 +56,8 @@ public class Fence
         var @event = new FenceModified(
             name,
             radiusInMeters,
-            location);
+            location,
+            occurredAt);
 
         Apply(@event);
 
@@ -76,7 +78,7 @@ public class Fence
 
     public Result<IFenceEvent?> Evaluate(Location targetLocation, DateTimeOffset occurredAt)
     {
-        if (IsDeleted || occurredAt < LastEvaluatedAt)
+        if (IsDeleted || occurredAt <= LastEvaluatedAt)
             return Result<IFenceEvent?>.Success(null);
 
         var newPosition = FenceArea.Contains(targetLocation)
@@ -117,6 +119,7 @@ public class Fence
         Name = @event.Name;
         FenceArea = new FenceArea(@event.Location, @event.RadiusInMeters);
         TargetPosition = TargetPosition.Unknown;
+        LastEvaluatedAt = @event.OccurredAt;
     }
 
     private void Apply(FenceEntered @event)

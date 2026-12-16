@@ -38,7 +38,8 @@ public class ModifyFenceHandler(IEventStore eventStore)
         var modifyEventResult = fenceResult.Value!.Modify(
             name.Value,
             radiusInMeter.Value,
-            new Location(latitude.Value, longitude.Value));
+            new Location(latitude.Value, longitude.Value),
+            DateTimeOffset.UtcNow);
 
         if (modifyEventResult.IsFailure)
             return modifyEventResult;

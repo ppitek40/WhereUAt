@@ -5,4 +5,5 @@ namespace Domain.Events;
 public sealed record FenceModified(
     FenceName Name,
     RadiusInMeters RadiusInMeters,
-    Location Location) : IFenceEvent;
+    Location Location,
+    DateTimeOffset OccurredAt) : IFenceEvent;

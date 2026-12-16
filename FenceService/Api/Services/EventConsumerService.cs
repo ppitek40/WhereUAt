@@ -13,7 +13,7 @@ public abstract class EventConsumerService<T>(
 {
     protected abstract string TopicId { get; }
     protected abstract string GroupId { get; }
-    protected abstract Task<Result> Handle(IServiceScopeFactory serviceScopeFactory, T @event);
+    protected abstract Task<Result> HandleAsync(IServiceScopeFactory serviceScopeFactory, T @event, CancellationToken cancellationToken);
 
     private IConsumer<string, T>? _consumer;
 
@@ -39,7 +39,7 @@ public abstract class EventConsumerService<T>(
                     // with error headers and StoreOffset. Pending ADR on poison-message handling.
                     var consumeResult = _consumer.Consume(stoppingToken);
                     Console.WriteLine($"Consumed message '{consumeResult.Message.Key}':{consumeResult.Message.Value} at: '{consumeResult.TopicPartitionOffset}'");
-                    var result = await Handle(serviceScopeFactory, consumeResult.Message.Value);
+                    var result = await HandleAsync(serviceScopeFactory, consumeResult.Message.Value, stoppingToken);
 
                     if (result.IsSuccess)
                         _consumer.StoreOffset(consumeResult);

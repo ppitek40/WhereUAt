@@ -26,16 +26,11 @@ public class FenceEvaluateHandler(IEventStore eventStore)
         if (fenceEvaluateResult.Value == null)
             return Result.Success();
 
-        var saveResult = await eventStore.SaveAsync(
+        return await eventStore.SaveAsync(
             fenceResult.Value!.Id.Value,
             typeof(Fence),
             fenceEvaluateResult.Value,
             fenceEvents.Last().version + 1,
             cancellationToken);
-
-        if (saveResult.IsFailure)
-            return saveResult;
-
-        return Result.Success();
     }
 }
