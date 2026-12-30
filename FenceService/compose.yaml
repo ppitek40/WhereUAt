@@ -1,6 +1,7 @@
 ﻿services:
   api:
     image: api
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Api/Dockerfile

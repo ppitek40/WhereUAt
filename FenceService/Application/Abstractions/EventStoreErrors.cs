@@ -2,11 +2,16 @@ using WhereUAt.SharedKernel;
 
 namespace Application.Abstractions;
 
+public abstract record TransientError(string Message) : ApplicationError(Message);
+
 public sealed record ConcurrencyConflictError(Guid StreamId, int ExpectedVersion)
-    : ApplicationError($"Stream {StreamId} already has version {ExpectedVersion}.");
+    : TransientError($"Stream {StreamId} already has version {ExpectedVersion}.");
 
 public sealed record WriteOutcomeUnknownError(Guid StreamId, int Version)
-    : ApplicationError($"Write of stream {StreamId} version {Version} may or may not have been persisted.");
+    : TransientError($"Write of stream {StreamId} version {Version} may or may not have been persisted.");
+
+public sealed record InfrastructureError(string Message) : TransientError(Message);
+
 
 public sealed record ExecutionTimeoutError() : ApplicationError("Execution timeout.");
 
@@ -32,6 +37,16 @@ public static class EventStoreErrors
         result.AddError(new ExecutionTimeoutError());
         return result;
     }
+
+    public static Result Infrastructure(string message)
+    {
+        var result = Result.Success();
+        result.AddError(new InfrastructureError(message));
+        return result;
+    }
+
+    public static bool IsTransient(this Result result) =>
+        result.Errors.OfType<TransientError>().Any();
 
     public static bool IsConcurrencyConflict(this Result result) =>
         result.Errors.OfType<ConcurrencyConflictError>().Any();

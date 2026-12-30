@@ -10,7 +10,23 @@ namespace Infrastructure;
 
 public class EventStore(IMongoDatabase mongoDatabase) : IEventStore
 {
-    private readonly TimeSpan _maxTime = TimeSpan.FromSeconds(30);
+    private readonly TimeSpan _maxTime = TimeSpan.FromSeconds(5);
+
+    public async Task<bool> IsAvailableAsync(CancellationToken cancellationToken)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        cts.CancelAfter(_maxTime);
+
+        try
+        {
+            await mongoDatabase.RunCommandAsync<BsonDocument>(new BsonDocument("ping", 1), cancellationToken: cts.Token);
+            return true;
+        }
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            return false;
+        }
+    }
 
     public async Task<Result> SaveAsync<T>(
         Guid streamId,

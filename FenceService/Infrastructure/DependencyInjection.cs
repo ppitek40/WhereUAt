@@ -12,7 +12,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services)
     {
-        services.AddScoped<IEventStore, EventStore>();
+        services.AddSingleton<IEventStore, EventStore>();
         services.AddScoped<IPermissionService, PermissionService>();
 
         BsonSerializer.TryRegisterSerializer(new GuidSerializer(GuidRepresentation.Standard));
