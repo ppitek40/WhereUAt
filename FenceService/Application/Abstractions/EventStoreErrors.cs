@@ -13,8 +13,6 @@ public sealed record WriteOutcomeUnknownError(Guid StreamId, int Version)
 public sealed record InfrastructureError(string Message) : TransientError(Message);
 
 
-public sealed record ExecutionTimeoutError() : ApplicationError("Execution timeout.");
-
 public static class EventStoreErrors
 {
     public static Result ConcurrencyConflict(Guid streamId, int expectedVersion)
@@ -31,13 +29,6 @@ public static class EventStoreErrors
         return result;
     }
 
-    public static Result ExecutionTimeout()
-    {
-        var result = Result.Success();
-        result.AddError(new ExecutionTimeoutError());
-        return result;
-    }
-
     public static Result Infrastructure(string message)
     {
         var result = Result.Success();
@@ -50,9 +41,6 @@ public static class EventStoreErrors
 
     public static bool IsConcurrencyConflict(this Result result) =>
         result.Errors.OfType<ConcurrencyConflictError>().Any();
-
-    public static bool IsExecutionTimeout(this Result result) =>
-        result.Errors.OfType<ExecutionTimeoutError>().Any();
 
     public static bool IsWriteOutcomeUnknown(this Result result) =>
         result.Errors.OfType<WriteOutcomeUnknownError>().Any();

@@ -10,7 +10,7 @@ public class FenceTests
     private static readonly Location Center = new(Latitude.From(52.2297), Longitude.From(21.0122));
     private static readonly Location FarAway = new(Latitude.From(52.2397), Longitude.From(21.0122)); // ~1.1 km north
 
-    private static readonly DateTimeOffset At = new(2026, 1, 1, 12, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Now = DateTimeOffset.Now;
 
     private static FenceCreated Created() =>
         new(
@@ -46,7 +46,7 @@ public class FenceTests
         var fence = Fence.Load([Created(), new FenceDeleted()]).Value!;
 
         // when
-        var result = fence.Modify(FenceName.From("New"), RadiusInMeters.From(50), FarAway, DateTimeOffset.Now);
+        var result = fence.Modify(FenceName.From("New"), RadiusInMeters.From(50), FarAway, Now);
 
         // then
         result.IsFailure.Should().BeTrue();
@@ -72,11 +72,11 @@ public class FenceTests
         // given
         var fence = Fence.Load([
             Created(),
-            new FenceTargetPositionEstablished(TargetPosition.Outside, At)
+            new FenceTargetPositionEstablished(TargetPosition.Outside, Now)
         ]).Value!;
 
         // when
-        var result = fence.Evaluate(Center, At.AddMinutes(1));
+        var result = fence.Evaluate(Center, Now.AddMinutes(1));
 
         // then
         result.IsSuccess.Should().BeTrue();
@@ -90,11 +90,11 @@ public class FenceTests
         // given
         var fence = Fence.Load([
             Created(),
-            new FenceTargetPositionEstablished(TargetPosition.Inside, DateTimeOffset.Now)
+            new FenceTargetPositionEstablished(TargetPosition.Inside, Now)
         ]).Value!;
 
         // when
-        var result = fence.Evaluate(FarAway, DateTimeOffset.Now);
+        var result = fence.Evaluate(FarAway,Now.AddSeconds(1));
 
         // then
         result.IsSuccess.Should().BeTrue();
@@ -111,7 +111,7 @@ public class FenceTests
         ]).Value!;
 
         // when
-        var result = fence.Evaluate(Center, DateTimeOffset.Now);
+        var result = fence.Evaluate(Center, Now);
 
         // then
         result.IsSuccess.Should().BeTrue();
@@ -128,7 +128,7 @@ public class FenceTests
         ]).Value!;
 
         // when
-        var result = fence.Evaluate(FarAway, DateTimeOffset.Now);
+        var result = fence.Evaluate(FarAway, Now);
 
         // then
         result.IsSuccess.Should().BeTrue();
@@ -142,11 +142,11 @@ public class FenceTests
         // given
         var fence = Fence.Load([
             Created(),
-            new FenceTargetPositionEstablished(TargetPosition.Outside, DateTimeOffset.Now)
+            new FenceTargetPositionEstablished(TargetPosition.Outside, Now)
         ]).Value!;
 
         // when
-        var result = fence.Evaluate(FarAway, DateTimeOffset.Now);
+        var result = fence.Evaluate(FarAway, Now.AddSeconds(1));
 
         // then
         result.IsSuccess.Should().BeTrue();
@@ -160,11 +160,11 @@ public class FenceTests
         // given
         var fence = Fence.Load([
             Created(),
-            new FenceTargetPositionEstablished(TargetPosition.Inside, DateTimeOffset.Now)
+            new FenceTargetPositionEstablished(TargetPosition.Inside, Now)
         ]).Value!;
 
         // when
-        var result = fence.Evaluate(Center, DateTimeOffset.Now);
+        var result = fence.Evaluate(Center, Now.AddSeconds(1));
 
         // then
         result.IsSuccess.Should().BeTrue();
@@ -178,12 +178,12 @@ public class FenceTests
         // given
         var fence = Fence.Load([
             Created(),
-            new FenceTargetPositionEstablished(TargetPosition.Outside, DateTimeOffset.Now),
-            new FenceModified(FenceName.From("Home"), RadiusInMeters.From(100), FarAway, DateTimeOffset.Now)
+            new FenceTargetPositionEstablished(TargetPosition.Outside, Now),
+            new FenceModified(FenceName.From("Home"), RadiusInMeters.From(100), FarAway, Now.AddSeconds(1))
         ]).Value!;
 
         // when
-        var result = fence.Evaluate(FarAway, DateTimeOffset.Now);
+        var result = fence.Evaluate(FarAway, Now.AddSeconds(2));
 
         // then
         result.IsSuccess.Should().BeTrue();
@@ -202,7 +202,7 @@ public class FenceTests
         ]).Value!;
 
         // when
-        var result = fence.Evaluate(Center, DateTimeOffset.Now);
+        var result = fence.Evaluate(Center, Now);
 
         // then
         result.IsSuccess.Should().BeTrue();
@@ -216,11 +216,11 @@ public void Evaluate_WhenOccurredAtEqualsLastEvaluatedAt_EmitsNothing()
     // given
     var fence = Fence.Load([
         Created(),
-        new FenceTargetPositionEstablished(TargetPosition.Outside, At)
+        new FenceTargetPositionEstablished(TargetPosition.Outside, Now)
     ]).Value!;
 
     // when
-    var result = fence.Evaluate(Center, At);
+    var result = fence.Evaluate(Center, Now);
 
     // then
     result.IsSuccess.Should().BeTrue();
@@ -234,17 +234,17 @@ public void Evaluate_WhenLocationIsOlderThanLastEvaluated_EmitsNothing()
     // given
     var fence = Fence.Load([
         Created(),
-        new FenceTargetPositionEstablished(TargetPosition.Outside, At)
+        new FenceTargetPositionEstablished(TargetPosition.Outside, Now)
     ]).Value!;
 
     // when
-    var result = fence.Evaluate(Center, At.AddSeconds(-1));
+    var result = fence.Evaluate(Center, Now.AddSeconds(-1));
 
     // then
     result.IsSuccess.Should().BeTrue();
     result.Value.Should().BeNull();
     fence.TargetPosition.Should().Be(TargetPosition.Outside);
-    fence.LastEvaluatedAt.Should().Be(At);
+    fence.LastEvaluatedAt.Should().Be(Now);
 }
 
 [Fact]
@@ -253,14 +253,14 @@ public void Evaluate_WhenEnterAndExitAreReplayed_EmitsNothing()
     // given
     var fence = Fence.Load([
         Created(),
-        new FenceTargetPositionEstablished(TargetPosition.Outside, At)
+        new FenceTargetPositionEstablished(TargetPosition.Outside, Now)
     ]).Value!;
-    var entered = fence.Evaluate(Center, At.AddMinutes(1));
-    var exited = fence.Evaluate(FarAway, At.AddMinutes(2));
+    var entered = fence.Evaluate(Center, Now.AddMinutes(1));
+    var exited = fence.Evaluate(FarAway, Now.AddMinutes(2));
 
     // when
-    var replayedEnter = fence.Evaluate(Center, At.AddMinutes(1));
-    var replayedExit = fence.Evaluate(FarAway, At.AddMinutes(2));
+    var replayedEnter = fence.Evaluate(Center, Now.AddMinutes(1));
+    var replayedExit = fence.Evaluate(FarAway, Now.AddMinutes(2));
 
     // then
     entered.Value.Should().BeOfType<FenceEntered>();
@@ -276,11 +276,11 @@ public void Evaluate_WhenLocationIsOlderThanModification_EmitsNothing()
     // given
     var fence = Fence.Load([
         Created(),
-        new FenceModified(FenceName.From("Home"), RadiusInMeters.From(100), Center, At)
+        new FenceModified(FenceName.From("Home"), RadiusInMeters.From(100), Center, Now)
     ]).Value!;
 
     // when
-    var result = fence.Evaluate(Center, At.AddSeconds(-1));
+    var result = fence.Evaluate(Center, Now.AddSeconds(-1));
 
     // then
     result.IsSuccess.Should().BeTrue();
@@ -294,18 +294,18 @@ public void Modify_ResetsPositionAndMovesLastEvaluatedAt()
     // given
     var fence = Fence.Load([
         Created(),
-        new FenceTargetPositionEstablished(TargetPosition.Inside, At)
+        new FenceTargetPositionEstablished(TargetPosition.Inside, Now)
     ]).Value!;
 
     // when
     var result = fence.Modify(
-        FenceName.From("New"), RadiusInMeters.From(50), FarAway, At.AddMinutes(1));
+        FenceName.From("New"), RadiusInMeters.From(50), FarAway, Now.AddMinutes(1));
 
     // then
     result.IsSuccess.Should().BeTrue();
-    result.Value!.OccurredAt.Should().Be(At.AddMinutes(1));
+    result.Value!.OccurredAt.Should().Be(Now.AddMinutes(1));
     fence.Name.Value.Should().Be("New");
     fence.TargetPosition.Should().Be(TargetPosition.Unknown);
-    fence.LastEvaluatedAt.Should().Be(At.AddMinutes(1));
+    fence.LastEvaluatedAt.Should().Be(Now.AddMinutes(1));
 }
 }

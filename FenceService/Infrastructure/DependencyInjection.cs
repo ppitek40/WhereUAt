@@ -27,13 +27,6 @@ public static class DependencyInjection
             var database = new MongoClient(settings.ConnectionString)
                 .GetDatabase(settings.DatabaseName);
 
-            var keys = Builders<Event>.IndexKeys
-                .Ascending(e => e.StreamId)
-                .Ascending(e => e.Version);
-
-            database.GetCollection<Event>("fences")
-                .Indexes.CreateOne(new CreateIndexModel<Event>(keys, new CreateIndexOptions { Unique = true }));
-
             return database;
         });
 
