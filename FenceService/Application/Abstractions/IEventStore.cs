@@ -5,6 +5,7 @@ namespace Application.Abstractions;
 
 public interface IEventStore
 {
+    Task<bool> IsAvailableAsync(CancellationToken cancellationToken);
     public Task<Result> SaveAsync<T>(
         Guid streamId,
         Type streamType,

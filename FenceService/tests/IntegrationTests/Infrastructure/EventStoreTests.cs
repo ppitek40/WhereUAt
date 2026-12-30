@@ -40,9 +40,9 @@ public class EventStoreTests(FenceApiFactory factory)
 
         // act
         var first = await storeA.SaveAsync(streamId, typeof(Fence),
-            new FenceDeleted(FenceId.From(streamId)), nextVersion, CancellationToken.None);
+            new FenceDeleted(), nextVersion, CancellationToken.None);
         var second = await storeB.SaveAsync(streamId, typeof(Fence),
-            new FenceDeleted(FenceId.From(streamId)), nextVersion, CancellationToken.None);
+            new FenceDeleted(), nextVersion, CancellationToken.None);
 
         // assert
         first.IsSuccess.Should().BeTrue();

@@ -37,7 +37,8 @@ services:
         B=kafka:29092
         $$T --bootstrap-server $$B --create --if-not-exists \
           --topic location.location-updated.v1 --partitions 3 --replication-factor 1
-        # one line per topic; keep this list as the single inventory of topics
+        $$T --bootstrap-server $$B --create --if-not-exists \
+          --topic location.location-updated.v1.dlq --partitions 3 --replication-factor 1
 
   kafka-ui:
     image: ghcr.io/kafbat/kafka-ui:latest

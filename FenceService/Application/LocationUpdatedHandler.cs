@@ -32,7 +32,7 @@ public class LocationUpdatedHandler(
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
             {
-                outcome.AddError(new ApplicationError(ex.Message));
+                outcome.AddError(new InfrastructureError(ex.Message));
             }
         }
 
