@@ -9,7 +9,8 @@ using MongoDB.Driver;
 
 namespace IntegrationTests;
 
-public class EventStoreTests(FenceApiFactory factory) : IClassFixture<FenceApiFactory>
+[Collection(nameof(FenceApiCollection))]
+public class EventStoreTests(FenceApiFactory factory)
 {
     private sealed class FailPoint(IMongoDatabase admin) : IAsyncDisposable
     {
@@ -91,6 +92,7 @@ public class EventStoreTests(FenceApiFactory factory) : IClassFixture<FenceApiFa
         var result = await eventStore.SaveAsync(fence.Id.Value, typeof(Fence), e1.Value, 2, CancellationToken.None);
 
         result.IsConcurrencyConflict().Should().BeTrue();
+        (await eventStore.GetAsync(fence.Id.Value, CancellationToken.None)).Should().HaveCount(2);
     }
 
     [Fact]
